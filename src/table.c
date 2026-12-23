@@ -296,6 +296,12 @@ table_current_element_setter (Object table, Object state, Object value)
 }
 
 static Object
+make_small_integer(uintptr_t mixed)
+{
+  return marlais_make_integer(mixed & MAX_SMALL_INT);
+}
+
+static Object
 equal_hash (Object key)
 {
   Object hashfun;
@@ -329,10 +335,10 @@ equal_hash (Object key)
     } else if (SOVP (key)) {
       return (hash_vector (key));
     } else if (SYMBOLP (key) || KEYWORDP (key)) {
-      return (marlais_make_integer ((int) key));
+      return (make_small_integer ((uintptr_t)key));
     } else {
       /* marlais_error ("=hash: don't know how to hash object", key, NULL);  */
-      return (marlais_make_integer (((int) key)));
+      return (make_small_integer ((uintptr_t)key));
     }
   }
 }
@@ -341,7 +347,7 @@ static Object
 hash_pair (Object pair)
 {
   int h = INTVAL (equal_hash (CAR (pair))) + INTVAL (equal_hash (CDR (pair)));
-  return (marlais_make_integer (h));
+  return (make_small_integer (h));
 }
 
 static Object
@@ -355,7 +361,7 @@ hash_deque (Object deq)
     h += INTVAL (equal_hash (DEVALUE (entry)));
     entry = DENEXT (entry);
   }
-  return (marlais_make_integer (h));
+  return (make_small_integer (h));
 }
 
 static Object
@@ -367,7 +373,7 @@ hash_string (Object string)
   for (i = 0; i < BYTESTRSIZE (string); ++i) {
     h += BYTESTRVAL (string)[i];
   }
-  return (marlais_make_integer (h));
+  return (make_small_integer (h));
 }
 
 static Object
@@ -377,5 +383,5 @@ hash_vector (Object vector)
   for (i = 0; i < SOVSIZE (vector); ++i) {
     h += INTVAL (equal_hash (SOVELS (vector)[i]));
   }
-  return (marlais_make_integer (h));
+  return (make_small_integer (h));
 }

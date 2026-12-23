@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
+#include <inttypes.h>
 
 #include "print.h"
 
@@ -46,9 +47,6 @@ static void print_type_name (Object stream, Object class, int escaped);
 
 /* Primitives */
 
-static Object print_obj (Object stream, Object obj);
-static Object print_obj_escaped (Object stream, Object obj);
-
 static struct primitive print_prims[] =
 {
   {"%print", prim_2, marlais_print_obj},
@@ -80,7 +78,7 @@ marlais_print_object (Object fd, Object obj, int escaped)
 	  fprintf (fp, "#()");
 	  break;
     case Integer:
-	  fprintf (fp, "%d", INTVAL (obj));
+	  fprintf (fp, "%" PRIdPTR, INTVAL (obj));
 	  break;
 #ifdef BIG_INTEGERS
     case BigInteger:
@@ -209,7 +207,7 @@ marlais_print_object (Object fd, Object obj, int escaped)
 	  fprintf (fp, "}");
 	  break;
     case ForeignPtr:		/* <pcb> my foreign pointer type. */
-	  fprintf (fp, "{foreign pointer 0x%08x}", (int) FOREIGNPTR (obj));
+	  fprintf (fp, "{foreign pointer %p}", FOREIGNPTR (obj));
 	  break;
     case Environment:
 	  fprintf (fp, "{environment object ");
@@ -539,7 +537,7 @@ print_param_list (Object fd, Object params, int escaped)
 static void
 print_unparenthesized_list (Object fd, Object pair, int escaped)
 {
-  print_list_helper(fd, pair, escaped, marlais_print_obj, " ");
+  print_list_helper(fd, pair, escaped, marlais_print_object, " ");
 }
 
 static void

@@ -2,6 +2,7 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <unistd.h>
 
 #include "common.h"
 
@@ -40,6 +41,7 @@ void initialize_marlais (void);
 extern Object binding_stack;
 extern FILE *yyin;
 extern int yylineno;
+extern void yy_scan_string(const char*);
 
 #ifndef INIT_FILE
 #define INIT_FILE "init.dylan"

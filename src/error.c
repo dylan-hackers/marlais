@@ -37,7 +37,7 @@ static char prompt_buf[20];
 extern char *sys_siglist[];
 
 #else
-#if (defined _HP_UX) || (defined __hpux) || defined (_WIN32)
+#if (defined _HP_UX) || (defined __hpux) || defined (_WIN32) || (defined __linux__)
 char *sys_siglist[32] =
     {"",
      "hangup",
@@ -118,7 +118,8 @@ struct jmp_buf_stack {
     struct jmp_buf_stack *next;
 };
 
-struct jmp_buf_stack *error_ok_return = 0;
+static struct jmp_buf_stack *error_ok_return = 0;
+static Object ok_return_value;
 
 static jmp_buf *error_ok_return_pop (void);
 static jmp_buf *error_ok_return_push (void);
@@ -240,7 +241,7 @@ marlais_error (char *msg,...)
   va_list args;
   Object obj, signal_value, ret;
   jmp_buf *jmp_buf_ptr;
-  static message_printed = 0;
+  static int message_printed = 0;
 
   va_start (args, msg);
   fprintf (stderr, "error: %s", msg);
@@ -260,10 +261,10 @@ marlais_error (char *msg,...)
   fprintf (stderr, ".\n");
 
   jmp_buf_ptr = error_ok_return_push ();
-  ret = (Object) setjmp (*jmp_buf_ptr);
+  int has_value = setjmp (*jmp_buf_ptr);
   if (!NoDebug) {
     /* debugger eval loop */
-    if (!ret) {
+    if (!has_value) {
       push_scope (debugger_symbol);
 
       /* Put debugging functions this frame */
@@ -333,6 +334,8 @@ marlais_error (char *msg,...)
       pop_scope ();
       error_ok_return_pop ();
     } else {
+      ret = ok_return_value;
+      ok_return_value = 0;
       return ret;
     }
   }
@@ -355,7 +358,7 @@ signal_error_jump ()
 static Object
 enter_debugger (void)
 {
-  return error ("entering debugger", NULL);
+  marlais_error ("entering debugger", NULL);
 }
 
 Object
@@ -387,9 +390,9 @@ static void
 signal_handler (int sig)
 {
 #ifdef __SunOS_5__
-  error ((char *) _sys_siglist[sig], NULL);
+  marlais_error ((char *) _sys_siglist[sig], NULL);
 #else
-  error (sys_siglist[sig], NULL);
+  marlais_error (sys_siglist[sig], NULL);
 #endif
 }
 
@@ -404,7 +407,8 @@ return_value (Object args)
   pop_scope ();
   pop_eval_stack ();
   buf = error_ok_return_pop ();
-  longjmp (*buf, (int) (CAR (args)));
+  ok_return_value = CAR (args);
+  longjmp (*buf, 1);
 }
 
 static Object

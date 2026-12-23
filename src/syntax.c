@@ -223,7 +223,7 @@ syntax_function (Object sym)
     struct syntax_entry *entry;
     int h;
 
-    h = ((int) sym) % SYNTAX_TABLE_SIZE;
+    h = ((uintptr_t) sym) % SYNTAX_TABLE_SIZE;
     entry = syntax_table[h];
     while (entry) {
 	if (entry->sym == sym) {
@@ -242,7 +242,7 @@ install_syntax_entry (char *name, syntax_fun fun)
     int h;
 
     sym = make_symbol (name);
-    h = ((int) sym) % SYNTAX_TABLE_SIZE;
+    h = ((uintptr_t) sym) % SYNTAX_TABLE_SIZE;
     entry = (struct syntax_entry *)
 	marlais_allocate_memory (sizeof (struct syntax_entry));
 
@@ -448,12 +448,10 @@ bind_exit_eval (Object form)
     push_scope (CAR (form));
     add_binding (sym, exit_obj, 1, the_env);
     EXITBINDING (exit_obj) = the_env->bindings[0];
-    ret = (Object) setjmp (*EXITRET (exit_obj));
-
-
-    if (!ret) {
+    int okay = setjmp (*EXITRET (exit_obj));
+    if (!okay) {
 #if 1
-	ret = MARLAIS_FALSE;
+	Object ret = MARLAIS_FALSE;
 	while (!EMPTYLISTP (body)) {
 	    ret = eval (CAR (body));
 	    body = CDR (body);
@@ -464,6 +462,7 @@ bind_exit_eval (Object form)
 	pop_scope ();
 	return (ret);
     } else {
+	Object ret = EXITVAL (exit_obj);
 	pop_scope ();
 	return (ret);
     }

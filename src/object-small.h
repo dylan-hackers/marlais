@@ -464,12 +464,14 @@ struct values {
 struct exitproc {
     ObjectType type;
     Object sym;
+    Object return_value;
     jmp_buf *ret;
     struct binding *exit_binding;
 };
 
 #define EXITTYPE(obj)     (((struct exitproc *)obj)->type)
 #define EXITSYM(obj)      (((struct exitproc *)obj)->sym)
+#define EXITVAL(obj)      (((struct exitproc *)obj)->return_value)
 #define EXITRET(obj)      (((struct exitproc *)obj)->ret)
 #define EXITBINDING(obj)  (((struct exitproc *)obj)->exit_binding)
 #define EXITP(obj)        (POINTERP(obj) && (EXITTYPE(obj) == Exit))
