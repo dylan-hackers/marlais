@@ -19,6 +19,9 @@
 #ifndef YYSTYPE_h_
 #define YYSTYPE_h_
 
+/* N.B.: You *really* want to #include this file before including dylan.tab.h,
+ * else dylan.tab.h will define YYSTYPE to be int, and int is not compatible
+ * with Object. */
 #include "common.h"
 
 #include "dylan_lexer.h"

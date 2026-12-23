@@ -8,6 +8,7 @@
 #include <ctype.h>
 
 #include "read.h"
+#include "yystype.h"
 
 #include "bytestring.h"
 #include "character.h"

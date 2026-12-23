@@ -36,6 +36,8 @@
 
 #include "common.h"
 
+#define MAX_SMALL_INT ((1 << 29) - 1)
+
 /* Register number primitives */
 extern void marlais_register_number (void);
 /* Make an <integer> */

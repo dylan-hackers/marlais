@@ -7,7 +7,7 @@
 
 #include "object.h"
 
-#define GLOBAL
+#define GLOBAL extern
 #include "globaldefs.h"
 #undef  GLOBAL
 

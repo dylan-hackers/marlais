@@ -37,7 +37,7 @@ static char prompt_buf[20];
 extern char *sys_siglist[];
 
 #else
-#if (defined _HP_UX) || (defined __hpux) || defined (_WIN32)
+#if (defined _HP_UX) || (defined __hpux) || defined (_WIN32) || (defined __linux__)
 char *sys_siglist[32] =
     {"",
      "hangup",
@@ -240,7 +240,7 @@ marlais_error (char *msg,...)
   va_list args;
   Object obj, signal_value, ret;
   jmp_buf *jmp_buf_ptr;
-  static message_printed = 0;
+  static int message_printed = 0;
 
   va_start (args, msg);
   fprintf (stderr, "error: %s", msg);
@@ -355,7 +355,7 @@ signal_error_jump ()
 static Object
 enter_debugger (void)
 {
-  return error ("entering debugger", NULL);
+  marlais_error ("entering debugger", NULL);
 }
 
 Object
@@ -387,9 +387,9 @@ static void
 signal_handler (int sig)
 {
 #ifdef __SunOS_5__
-  error ((char *) _sys_siglist[sig], NULL);
+  marlais_error ((char *) _sys_siglist[sig], NULL);
 #else
-  error (sys_siglist[sig], NULL);
+  marlais_error (sys_siglist[sig], NULL);
 #endif
 }
 

@@ -1421,8 +1421,8 @@ make_setter_expr (Object place, Object value)
     Object newsym;
 
     if ( ! PAIRP (place)) {
-	error("Trying to make a setter from something that's not a place",
-	      place, NULL);
+	marlais_error("Trying to make a setter from something that's not a place",
+	              place, NULL);
     }
     newsym = gensym(1);
     return listem (unbinding_begin_symbol,

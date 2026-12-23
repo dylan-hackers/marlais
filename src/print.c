@@ -46,9 +46,6 @@ static void print_type_name (Object stream, Object class, int escaped);
 
 /* Primitives */
 
-static Object print_obj (Object stream, Object obj);
-static Object print_obj_escaped (Object stream, Object obj);
-
 static struct primitive print_prims[] =
 {
   {"%print", prim_2, marlais_print_obj},
@@ -539,7 +536,7 @@ print_param_list (Object fd, Object params, int escaped)
 static void
 print_unparenthesized_list (Object fd, Object pair, int escaped)
 {
-  print_list_helper(fd, pair, escaped, marlais_print_obj, " ");
+  print_list_helper(fd, pair, escaped, marlais_print_object, " ");
 }
 
 static void
