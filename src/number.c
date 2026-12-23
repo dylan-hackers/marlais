@@ -159,7 +159,7 @@ marlais_make_integer (int i)
 {
 #ifdef SMALL_OBJECTS
   if (INT_ABS (i) <= MAX_SMALL_INT) {
-	return (MAKE_INT (i));
+    return (MAKE_INT ((DyInteger)i));
   } else {
 #if BIG_INTEGERS
 	return make_big_integer (i);

@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
+#include <inttypes.h>
 
 #include "print.h"
 
@@ -77,7 +78,7 @@ marlais_print_object (Object fd, Object obj, int escaped)
 	  fprintf (fp, "#()");
 	  break;
     case Integer:
-	  fprintf (fp, "%d", INTVAL (obj));
+	  fprintf (fp, "%" PRIdPTR, INTVAL (obj));
 	  break;
 #ifdef BIG_INTEGERS
     case BigInteger:
@@ -206,7 +207,7 @@ marlais_print_object (Object fd, Object obj, int escaped)
 	  fprintf (fp, "}");
 	  break;
     case ForeignPtr:		/* <pcb> my foreign pointer type. */
-	  fprintf (fp, "{foreign pointer 0x%08x}", (int) FOREIGNPTR (obj));
+	  fprintf (fp, "{foreign pointer %p}", FOREIGNPTR (obj));
 	  break;
     case Environment:
 	  fprintf (fp, "{environment object ");

@@ -118,7 +118,8 @@ struct jmp_buf_stack {
     struct jmp_buf_stack *next;
 };
 
-struct jmp_buf_stack *error_ok_return = 0;
+static struct jmp_buf_stack *error_ok_return = 0;
+static Object ok_return_value;
 
 static jmp_buf *error_ok_return_pop (void);
 static jmp_buf *error_ok_return_push (void);
@@ -260,10 +261,10 @@ marlais_error (char *msg,...)
   fprintf (stderr, ".\n");
 
   jmp_buf_ptr = error_ok_return_push ();
-  ret = (Object) setjmp (*jmp_buf_ptr);
+  int has_value = setjmp (*jmp_buf_ptr);
   if (!NoDebug) {
     /* debugger eval loop */
-    if (!ret) {
+    if (!has_value) {
       push_scope (debugger_symbol);
 
       /* Put debugging functions this frame */
@@ -333,6 +334,8 @@ marlais_error (char *msg,...)
       pop_scope ();
       error_ok_return_pop ();
     } else {
+      ret = ok_return_value;
+      ok_return_value = 0;
       return ret;
     }
   }
@@ -404,7 +407,8 @@ return_value (Object args)
   pop_scope ();
   pop_eval_stack ();
   buf = error_ok_return_pop ();
-  longjmp (*buf, (int) (CAR (args)));
+  ok_return_value = CAR (args);
+  longjmp (*buf, 1);
 }
 
 static Object
