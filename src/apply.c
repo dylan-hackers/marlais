@@ -667,11 +667,14 @@ apply_exit (Object exit_proc, Object args)
     if (unwind_to_exit (exit_proc)) {
 	switch (list_length (args)) {
 	case 0:
-	    longjmp (*EXITRET (exit_proc), (int) (unspecified_object));
+	    EXITVAL (exit_proc) = unspecified_object;
+	    longjmp (*EXITRET (exit_proc), 1);
 	case 1:
-	    longjmp (*EXITRET (exit_proc), (int) FIRST (args));
+	    EXITVAL (exit_proc) = FIRST (args);
+	    longjmp (*EXITRET (exit_proc), 1);
 	default:
-	    longjmp (*EXITRET (exit_proc), (int) (values (args)));
+	    EXITVAL (exit_proc) = values (args);
+	    longjmp (*EXITRET (exit_proc), 1);
 	}
     } else {
 	return marlais_error ("No exit procedure binding -- returning", 0);

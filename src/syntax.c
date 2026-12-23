@@ -448,12 +448,10 @@ bind_exit_eval (Object form)
     push_scope (CAR (form));
     add_binding (sym, exit_obj, 1, the_env);
     EXITBINDING (exit_obj) = the_env->bindings[0];
-    ret = (Object) setjmp (*EXITRET (exit_obj));
-
-
-    if (!ret) {
+    int okay = setjmp (*EXITRET (exit_obj));
+    if (!okay) {
 #if 1
-	ret = MARLAIS_FALSE;
+	Object ret = MARLAIS_FALSE;
 	while (!EMPTYLISTP (body)) {
 	    ret = eval (CAR (body));
 	    body = CDR (body);
@@ -464,6 +462,7 @@ bind_exit_eval (Object form)
 	pop_scope ();
 	return (ret);
     } else {
+	Object ret = EXITVAL (exit_obj);
 	pop_scope ();
 	return (ret);
     }
